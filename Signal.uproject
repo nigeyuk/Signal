@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "{017D1BA6-46B2-526B-3EE8-7E8A732AAF4F}",
+	"Category": "",
+	"Description": "",
+	"Modules": [
+		{
+			"Name": "Signal",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "ModelingToolsEditorMode",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		}
+	]
+}

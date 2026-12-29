@@ -1,0 +1,25 @@
+# Unreal Engine generated project files
+/Binaries/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+
+/Plugins/**/Intermediate/
+# Keep binary-only plugin dependencies. Add per-plugin Binaries rules for source plugins.
+
+# Local IDE state and generated project files
+/.vs/
+/.idea/
+*.sln
+*.slnx
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.sln.DotSettings.user
+*.xcworkspace/
+*.xcodeproj/
+*.code-workspace
+
+# Operating system metadata
+.DS_Store
+Thumbs.db
