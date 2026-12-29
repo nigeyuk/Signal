@@ -1,0 +1,3 @@
+#!/bin/sh
+# Optional Windows hook. Git invokes this from the repository root.
+exec pwsh -NoLogo -NoProfile -NonInteractive -File .githooks/Check-ProjectState.ps1
