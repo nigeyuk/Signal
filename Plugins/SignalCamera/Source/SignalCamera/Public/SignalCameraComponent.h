@@ -124,17 +124,21 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Signal|Dithering")
 	void ResetDithering();
 
-	/** Show the visibility sweep and the number of matched actors and material slots. */
+	/** Show the visibility path and the number of matched actors and material slots. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Signal|Debug")
 	bool bShowDithering = false;
 
-	/** Draw the swept sphere and its path in cyan. Development builds only. */
+	/** Draw a thin green sweep line and the probe radius in cm. Development builds only. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Signal|Debug", meta = (DisplayName = "Show Probe Radius"))
 	bool bShowProbeRadius = false;
 
 	/** Show the configured gap, sweep result and applied clearance in amber. Development builds only. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Signal|Debug", meta = (DisplayName = "Show Probe Clearance"))
 	bool bShowProbeClearance = false;
+
+	/** Boolean action bound on Started. Change the key in the mapping context, or set this to None for manual swaps. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Signal|Input")
+	TObjectPtr<class UInputAction> SwapShoulderAction;
 
 	UFUNCTION(BlueprintCallable, Category = "Signal|Camera")
 	void SwapShoulder();
@@ -149,6 +153,7 @@ protected:
 	virtual void OnUpdateTransform(EUpdateTransformFlags UpdateTransformFlags, ETeleportType Teleport) override;
 
 private:
+	void UpdateShoulderBinding(class UEnhancedInputComponent* Input);
 	void UpdateDithering(const FVector& Pivot, const FVector& Lens, double Seconds);
 	TSharedPtr<struct FSignalDitherState> DitherState;
 
@@ -156,6 +161,8 @@ private:
 	FMinimalViewInfo CachedView;
 
 	TWeakObjectPtr<APlayerController> LastController;
+	TWeakObjectPtr<UEnhancedInputComponent> ShoulderInput;
+	uint32 ShoulderBindingHandle = 0;
 	SignalCamera::FShoulderBlend Shoulder;
 	uint64 LastFrame = 0;
 	double LensDistance = 0.0;

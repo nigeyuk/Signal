@@ -9,8 +9,11 @@
 #include "DrawDebugHelpers.h"
 #include "Engine/HitResult.h"
 #include "Engine/World.h"
+#include "EnhancedInputComponent.h"
 #include "GameFramework/Character.h"
 #include "GameFramework/PlayerController.h"
+#include "InputAction.h"
+#include "UObject/ConstructorHelpers.h"
 
 namespace
 {
@@ -40,14 +43,9 @@ namespace
 
 		if (Camera.bShowProbeRadius)
 		{
-			DrawDebugSphere(World, Pivot, Radius, 16, FColor::Cyan, false, 0.0f, SDPG_Foreground);
-			DrawDebugLine(World, Pivot, ProbeEnd, FColor::Cyan, false, 0.0f, SDPG_Foreground);
-			if (ContactDistance > 0.0)
-			{
-				DrawDebugSphere(World, ProbeEnd, Radius, 16, FColor::Cyan, false, 0.0f, SDPG_Foreground);
-			}
+			DrawDebugLine(World, Pivot, ProbeEnd, FColor::Green, false, 0.0f, SDPG_Foreground);
 			DrawDebugString(World, Label + Look.RotateVector(FVector(0.0, 0.0, 18.0)),
-				FString::Printf(TEXT("Probe radius: %.1f cm"), Radius), nullptr, FColor::Cyan, 0.0f, true);
+				FString::Printf(TEXT("Probe radius: %.1f cm"), Radius), nullptr, FColor::Green, 0.0f, true);
 		}
 
 		if (Camera.bShowProbeClearance)
@@ -79,6 +77,9 @@ USignalCameraComponent::USignalCameraComponent(const FObjectInitializer& ObjectI
 	bUsePawnControlRotation = false;
 	bLockToHmd = false;
 	FieldOfView = 90.0f;
+	static ConstructorHelpers::FObjectFinderOptional<UInputAction> DefaultAction(
+		TEXT("/Game/Input/Actions/IA_SwapShoulder.IA_SwapShoulder"), LOAD_NoWarn);
+	SwapShoulderAction = DefaultAction.Get();
 	DitherTags.Add(TEXT("Dither"));
 	// The camera may stop being queried when the view target switches without a cut.
 	PrimaryComponentTick.bCanEverTick = true;
@@ -87,11 +88,34 @@ USignalCameraComponent::USignalCameraComponent(const FObjectInitializer& ObjectI
 void USignalCameraComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	// Possession can create or replace the pawn's input component after the camera registers.
+	const ACharacter* Character = Cast<ACharacter>(GetOwner());
+	const APlayerController* Controller = Character ? Character->GetController<APlayerController>() : nullptr;
+	const bool bCanBind = IsActive() && SwapShoulderAction && Controller &&
+		Controller->IsLocalPlayerController() && Controller->GetViewTarget() == Character;
+	UpdateShoulderBinding(bCanBind ? Cast<UEnhancedInputComponent>(Character->InputComponent) : nullptr);
+
 	if (DitherState && (!bEnableDithering || !LastController.IsValid() ||
 		LastController->GetViewTarget() != GetOwner() || GFrameCounter > LastFrame + 1))
 	{
 		ResetDithering();
 	}
+}
+
+void USignalCameraComponent::UpdateShoulderBinding(UEnhancedInputComponent* Input)
+{
+	UEnhancedInputComponent* Previous = ShoulderInput.Get();
+	if (Previous == Input)
+	{
+		return;
+	}
+	if (Previous)
+	{
+		Previous->RemoveBindingByHandle(ShoulderBindingHandle);
+	}
+	ShoulderInput = Input;
+	ShoulderBindingHandle = Input ? Input->BindAction(SwapShoulderAction.Get(), ETriggerEvent::Started,
+		this, &USignalCameraComponent::SwapShoulder).GetHandle() : 0;
 }
 
 void USignalCameraComponent::SwapShoulder()
@@ -114,12 +138,14 @@ void USignalCameraComponent::NotifyCameraCut()
 
 void USignalCameraComponent::Deactivate()
 {
+	UpdateShoulderBinding(nullptr);
 	ResetCameraHistory();
 	Super::Deactivate();
 }
 
 void USignalCameraComponent::OnUnregister()
 {
+	UpdateShoulderBinding(nullptr);
 	ResetCameraHistory();
 	Super::OnUnregister();
 }

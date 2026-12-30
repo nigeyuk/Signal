@@ -291,15 +291,14 @@ void USignalCameraComponent::UpdateDithering(const FVector& Pivot, const FVector
 #if ENABLE_DRAW_DEBUG && !UE_BUILD_SHIPPING
 	if (bShowDithering)
 	{
-		const FColor Color = FColor::Magenta;
-		DrawDebugLine(World, Pivot, Lens, Color, false, 0.0f, SDPG_Foreground);
-		if (DitherOverlapRadius > 0.0f)
+		// The collision probe already draws the path when both diagnostic switches are on.
+		if (!bShowProbeRadius)
 		{
-			DrawDebugSphere(World, Lens, DitherOverlapRadius, 16, Color, false, 0.0f, SDPG_Foreground);
+			DrawDebugLine(World, Pivot, Lens, FColor::Green, false, 0.0f, SDPG_Foreground);
 		}
 		DrawDebugString(World, Pivot + FVector(0.0, 0.0, 40.0),
 			FString::Printf(TEXT("Dither: %d targets | %d active slots"), Targets.Num(), ActiveSlots),
-			nullptr, Color, 0.0f, true);
+			nullptr, FColor::Green, 0.0f, true);
 	}
 #endif
 }

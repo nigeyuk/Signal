@@ -6,6 +6,12 @@
 	"Description": "Third-person orbit camera for locally controlled characters.",
 	"Category": "Camera",
 	"CanContainContent": false,
+	"Plugins": [
+		{
+			"Name": "EnhancedInput",
+			"Enabled": true
+		}
+	],
 	"Modules": [
 		{
 			"Name": "SignalCamera",
