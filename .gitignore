@@ -5,6 +5,7 @@
 /Saved/
 
 /Plugins/**/Intermediate/
+/Plugins/SignalCamera/Binaries/
 # Keep binary-only plugin dependencies. Add per-plugin Binaries rules for source plugins.
 
 # Local IDE state and generated project files

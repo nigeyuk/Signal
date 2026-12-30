@@ -1,0 +1,16 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1",
+	"FriendlyName": "Signal Camera",
+	"Description": "Third-person orbit camera for locally controlled characters.",
+	"Category": "Camera",
+	"CanContainContent": false,
+	"Modules": [
+		{
+			"Name": "SignalCamera",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}
